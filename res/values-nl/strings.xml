@@ -14,7 +14,7 @@
   <string name="no_music">Geen muziek</string>
   <string name="pick_file">Audiobestand op deze telefoon</string>
   <string name="open_app">Afspelen via %s</string>
-  <string name="music_hint">Start een nummer in %s, kom terug en tik op Afspelen.</string>
+  <string name="music_hint">Start een nummer in %s en laat het spelen. Kom dan terug en tik op Afspelen.</string>
   <string name="text_hint">Schrijf tekst</string>
   <string name="size">Tekstgrootte: %d</string>
   <string name="color">Tekstkleur</string>
@@ -37,10 +37,12 @@
   <string name="exporting">Video wordt gemaakt. Houd de app open.</string>
   <string name="saved">Opgeslagen in je galerij, in Movies/Year Recap.</string>
   <string name="export_failed">De video kon niet worden gemaakt.</string>
-  <string name="app_music_skipped">Nummers uit een muziekapp kunnen niet in de video worden opgeslagen. Kies onder Muziek een audiobestand om muziek toe te voegen.</string>
+  <string name="app_music_skipped">Nummers uit een muziekapp zijn beveiligd en kunnen niet in de video. In plaats daarvan een audiobestand voor de video kiezen?</string>
   <string name="past_years">Eerdere jaren</string>
   <string name="title">Overzicht %d</string>
   <string name="year_count">%1$d (%2$d foto\'s en video\'s)</string>
   <string name="other_year">Ander jaar…</string>
   <string name="move_hint">Sleep de tekst in het beeld om hem te verplaatsen.</string>
+  <string name="music_silent">%s speelt niets af. Start daar het nummer en laat het spelen, niet pauzeren. Kom dan terug. Stopt het als je de app verlaat, dan staat je abonnement geen afspelen op de achtergrond toe.</string>
+  <string name="open_it">%s openen</string>
 </resources>

@@ -1,6 +1,8 @@
 package app.yearrecap;
 
 import android.app.AlertDialog;
+import android.content.*;
+import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.media.*;
 import android.net.Uri;
@@ -28,7 +30,10 @@ public class Player extends Base {
     private String music;
     private MediaPlayer track;
     private boolean trackReady, running, userPaused, photoReady, videoLost;
-    private int at = -1, videoPos;
+    private int at = -1, videoPos; // at is -1 until the recap starts
+    private boolean resumed;
+    private int[] size;
+    private AlertDialog silent;
     private long left, since;
 
     @Override protected void onCreate(Bundle b) {
@@ -63,7 +68,7 @@ public class Player extends Base {
         end.addView(button(R.string.close, v -> finish()), dp(240), -2);
         root.addView(end, new FrameLayout.LayoutParams(-1, -1));
         root.setOnClickListener(v -> {
-            if (ended()) return;
+            if (at < 0 || ended()) return;
             userPaused = running;
             run(!running);
             if (!running) Toast.makeText(this, R.string.paused, Toast.LENGTH_SHORT).show();
@@ -76,7 +81,7 @@ public class Player extends Base {
         video.setOnCompletionListener(m -> show(at + 1));
         video.setOnErrorListener((m, a, c) -> { skip(null); return true; });
         if (!music.isEmpty() && !music.startsWith("app:")) openTrack();
-        show(0);
+        if (!music.startsWith("app:")) show(0); // else onResume waits for the music app first
     }
 
     private void openTrack() {
@@ -158,10 +163,57 @@ public class Player extends Base {
         String[] names = {getString(R.string.fmt_phone), getString(R.string.fmt_wide), getString(R.string.fmt_small)};
         int[][] sizes = {{1080, 1920}, {1920, 1080}, {720, 1280}};
         new AlertDialog.Builder(this).setTitle(R.string.download_as).setItems(names, (d, i) -> {
-            if (music.startsWith("app:")) toast(getString(R.string.app_music_skipped));
-            export = new Export(this, year, sizes[i][0], sizes[i][1]);
-            export.start();
+            size = sizes[i];
+            if (!music.startsWith("app:")) { export(music); return; }
+            new AlertDialog.Builder(this).setMessage(R.string.app_music_skipped)
+                    .setPositiveButton(R.string.pick_file, (x, k) -> {
+                        try {
+                            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                    .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"), 1);
+                        } catch (ActivityNotFoundException e) { toast(getString(R.string.no_picker)); }
+                    })
+                    .setNegativeButton(R.string.no_music, (x, k) -> export("")).show();
         }).show();
+    }
+
+    @Override protected void onActivityResult(int what, int result, Intent d) {
+        if (result == RESULT_OK && d != null && d.getData() != null && size != null) export(d.getData().toString());
+    }
+
+    private void export(String track) {
+        export = new Export(this, year, track, size[0], size[1]);
+        export.start();
+    }
+
+    private void key(int code) {
+        audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+        audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+    }
+
+    /** Asks the music app to play and starts the recap once sound is really coming out. */
+    private void awaitMusic(int tries) {
+        if (audio.isMusicActive()) { begin(); return; }
+        if (tries == 0) { silent(); return; }
+        if (tries % 5 == 0) key(KeyEvent.KEYCODE_MEDIA_PLAY);
+        h.postDelayed(() -> awaitMusic(tries - 1), 300);
+    }
+
+    private void begin() {
+        show(0);
+        if (resumed) run(true);
+    }
+
+    private void silent() {
+        String app = music.substring(4), name = app;
+        try {
+            name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString();
+        } catch (PackageManager.NameNotFoundException e) { Log.w("YearRecap", "music app is gone", e); }
+        Intent open = getPackageManager().getLaunchIntentForPackage(app);
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setMessage(getString(R.string.music_silent, name))
+                .setNegativeButton(R.string.no_music, (d, i) -> { music = ""; begin(); })
+                .setOnCancelListener(d -> finish());
+        if (open != null) b.setPositiveButton(getString(R.string.open_it, name), (d, i) -> startActivity(open));
+        silent = b.show();
     }
 
     private void arm() {
@@ -187,9 +239,7 @@ public class Player extends Base {
             if (v) { videoPos = video.getCurrentPosition(); video.pause(); }
         }
         if (music.startsWith("app:")) {
-            int key = on ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PAUSE;
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key));
-            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+            key(on ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PAUSE);
         } else if (track != null) {
             if (on) audio.requestAudioFocus(focus);
             if (trackReady) { if (on) track.start(); else track.pause(); }
@@ -206,11 +256,16 @@ public class Player extends Base {
 
     @Override protected void onResume() {
         super.onResume();
-        if (!userPaused && !ended()) run(true);
+        resumed = true;
+        if (at < 0) awaitMusic(20);
+        else if (!userPaused && !ended()) run(true);
     }
 
     @Override protected void onPause() {
         super.onPause();
+        resumed = false;
+        if (at < 0) h.removeCallbacksAndMessages(null);
+        if (silent != null) silent.dismiss();
         run(false);
     }
 

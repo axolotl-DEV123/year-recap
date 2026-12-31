@@ -24,6 +24,7 @@ import java.util.*;
 class Export {
     private final Base ui;
     private final int year, w, h;
+    private final String music;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final File file;
     private Transformer transformer;
@@ -31,9 +32,11 @@ class Export {
     private ProgressBar bar;
     private volatile boolean cancelled;
 
-    Export(Base ui, int year, int w, int h) {
+    /** music is the uri of an audio file, or "" to keep the sound of the videos. */
+    Export(Base ui, int year, String music, int w, int h) {
         this.ui = ui;
         this.year = year;
+        this.music = music;
         this.w = w;
         this.h = h;
         file = new File(ui.getCacheDir(), "export.mp4");
@@ -71,8 +74,7 @@ class Export {
     }
 
     private void render(List<Store.Slide> slides) {
-        String music = Store.music(ui, year);
-        boolean track = !music.isEmpty() && !music.startsWith("app:");
+        boolean track = !music.isEmpty();
         if (track && !readable(music)) {
             ui.toast(ui.getString(R.string.no_track));
             track = false;

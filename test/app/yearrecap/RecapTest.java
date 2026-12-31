@@ -13,6 +13,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w384dp-h832dp-450dpi")
@@ -94,6 +95,25 @@ public class RecapTest {
         assertEquals(2, now.size());
         assertEquals(0.35f, now.get(0).y, 0.01);
         assertEquals(0.5f, now.get(0).x, 0.01);
+    }
+
+    @Test public void recapWaitsForTheMusicApp() {
+        Store.save(c, 2024, Arrays.asList(slide("x")));
+        Store.prefs(c).edit().putString("music-2024", "app:com.example.music").commit();
+        Intent i = new Intent().putExtra("year", 2024);
+        android.media.AudioManager a = c.getSystemService(android.media.AudioManager.class);
+
+        org.robolectric.Shadows.shadowOf(a).setIsMusicActive(false);
+        try (ActivityController<Player> p = Robolectric.buildActivity(Player.class, i).setup().visible()) {
+            assertNull(ShadowDialog.getLatestDialog());
+            ShadowLooper.idleMainLooper(8, java.util.concurrent.TimeUnit.SECONDS);
+            assertTrue("says that no music plays", ShadowDialog.getLatestDialog().isShowing());
+            p.pause(); // off to the music app, where a song is started
+            org.robolectric.Shadows.shadowOf(a).setIsMusicActive(true);
+            p.resume();
+            ShadowLooper.idleMainLooper();
+            assertFalse(ShadowDialog.getLatestDialog().isShowing());
+        }
     }
 
     private static void touch(View v, int action, float x, float y) {

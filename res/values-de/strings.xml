@@ -14,7 +14,7 @@
   <string name="no_music">Keine Musik</string>
   <string name="pick_file">Audiodatei auf diesem Handy</string>
   <string name="open_app">Aus %s abspielen</string>
-  <string name="music_hint">Starte einen Song in %s, komm dann zurück und tippe auf Abspielen.</string>
+  <string name="music_hint">Starte einen Song in %s und lass ihn laufen. Komm dann zurück und tippe auf Abspielen.</string>
   <string name="text_hint">Text schreiben</string>
   <string name="size">Textgröße: %d</string>
   <string name="color">Textfarbe</string>
@@ -37,10 +37,12 @@
   <string name="exporting">Video wird erstellt. Lass die App geöffnet.</string>
   <string name="saved">In deiner Galerie gespeichert, unter Movies/Year Recap.</string>
   <string name="export_failed">Das Video konnte nicht erstellt werden.</string>
-  <string name="app_music_skipped">Songs aus einer Musik-App können nicht im Video gespeichert werden. Wähle unter Musik eine Audiodatei, um Musik einzufügen.</string>
+  <string name="app_music_skipped">Songs aus einer Musik-App sind kopiergeschützt und können nicht ins Video. Stattdessen eine Audiodatei für das Video wählen?</string>
   <string name="past_years">Frühere Jahre</string>
   <string name="title">Rückblick %d</string>
   <string name="year_count">%1$d (%2$d Fotos und Videos)</string>
   <string name="other_year">Anderes Jahr…</string>
   <string name="move_hint">Ziehe den Text im Bild, um ihn zu verschieben.</string>
+  <string name="music_silent">%s spielt nichts ab. Starte dort den Song und lass ihn laufen, nicht pausieren. Komm dann zurück. Stoppt er beim Verlassen der App, erlaubt dein Tarif dort keine Hintergrundwiedergabe.</string>
+  <string name="open_it">%s öffnen</string>
 </resources>

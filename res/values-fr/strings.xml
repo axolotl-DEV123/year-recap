@@ -14,7 +14,7 @@
   <string name="no_music">Sans musique</string>
   <string name="pick_file">Fichier audio de ce téléphone</string>
   <string name="open_app">Lire depuis %s</string>
-  <string name="music_hint">Lancez un titre dans %s, puis revenez et touchez Lire.</string>
+  <string name="music_hint">Lancez un titre dans %s et laissez-le jouer. Puis revenez et touchez Lire.</string>
   <string name="text_hint">Écrire un texte</string>
   <string name="size">Taille du texte : %d</string>
   <string name="color">Couleur du texte</string>
@@ -37,10 +37,12 @@
   <string name="exporting">Création de la vidéo. Gardez l\'appli ouverte.</string>
   <string name="saved">Enregistrée dans votre galerie, dans Movies/Year Recap.</string>
   <string name="export_failed">La vidéo n\'a pas pu être créée.</string>
-  <string name="app_music_skipped">Les titres d\'une appli musicale ne peuvent pas être enregistrés dans la vidéo. Pour ajouter de la musique, choisissez un fichier audio sous Musique.</string>
+  <string name="app_music_skipped">Les titres d\'une appli musicale sont protégés et ne peuvent pas aller dans la vidéo. Choisir plutôt un fichier audio pour la vidéo ?</string>
   <string name="past_years">Années passées</string>
   <string name="title">Rétro %d</string>
   <string name="year_count">%1$d (%2$d photos et vidéos)</string>
   <string name="other_year">Autre année…</string>
   <string name="move_hint">Faites glisser le texte dans l\'image pour le déplacer.</string>
+  <string name="music_silent">%s ne joue rien. Lancez-y le titre et laissez-le jouer, sans pause. Puis revenez. S\'il s\'arrête quand vous quittez l\'appli, votre abonnement ne permet pas la lecture en arrière-plan.</string>
+  <string name="open_it">Ouvrir %s</string>
 </resources>

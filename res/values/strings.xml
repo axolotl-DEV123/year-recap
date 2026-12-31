@@ -14,7 +14,7 @@
   <string name="no_music">No music</string>
   <string name="pick_file">Audio file on this phone</string>
   <string name="open_app">Play from %s</string>
-  <string name="music_hint">Start a song in %s, then come back and tap Play.</string>
+  <string name="music_hint">Start a song in %s and leave it playing. Then come back and tap Play.</string>
   <string name="text_hint">Write text</string>
   <string name="size">Text size: %d</string>
   <string name="color">Text color</string>
@@ -37,10 +37,12 @@
   <string name="exporting">Creating video. Keep the app open.</string>
   <string name="saved">Saved to your gallery in Movies/Year Recap.</string>
   <string name="export_failed">The video could not be created.</string>
-  <string name="app_music_skipped">Songs from a music app cannot be saved in the video. To include music, choose an audio file under Music.</string>
+  <string name="app_music_skipped">Songs from a music app are copy-protected and cannot go into the video. Choose an audio file for the video instead?</string>
   <string name="past_years">Past years</string>
   <string name="title">Recap %d</string>
   <string name="year_count">%1$d (%2$d photos and videos)</string>
   <string name="other_year">Another year…</string>
   <string name="move_hint">Drag the text in the picture to move it.</string>
+  <string name="music_silent">%s is not playing. Start the song there and leave it playing, do not pause it. Then come back. If it stops when you leave the app, your plan there does not allow background play.</string>
+  <string name="open_it">Open %s</string>
 </resources>
