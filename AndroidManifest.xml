@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <queries>
+    <package android:name="com.amazon.mp3"/>
+    <package android:name="com.spotify.music"/>
+    <package android:name="com.google.android.apps.youtube.music"/>
+    <package android:name="com.apple.android.music"/>
+    <package android:name="deezer.android.app"/>
+    <package android:name="com.soundcloud.android"/>
+  </queries>
+  <!-- No backup: the saved photo links only work on the phone that granted them. -->
+  <application android:label="@string/app_name" android:icon="@drawable/icon" android:allowBackup="false"
+      android:theme="@style/A0">
+    <activity android:name=".Main" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity android:name=".Edit" android:windowSoftInputMode="adjustResize"/>
+    <activity android:name=".Settings"/>
+    <activity android:name=".Player"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"/>
+  </application>
+</manifest>

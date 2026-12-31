@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- App colours: style A<n>, the n-th "accents" entry and colour c<n> belong together. -->
+  <color name="c0">#7C4DFF</color>
+  <color name="c1">#1976D2</color>
+  <color name="c2">#00796B</color>
+  <color name="c3">#D81B60</color>
+  <color name="c4">#C84A00</color>
+  <color name="c5">#C62828</color>
+  <integer-array name="accents">
+    <item>@color/c0</item><item>@color/c1</item><item>@color/c2</item>
+    <item>@color/c3</item><item>@color/c4</item><item>@color/c5</item>
+  </integer-array>
+  <style name="A0" parent="android:Theme.Material.NoActionBar"><item name="android:colorAccent">@color/c0</item><item name="android:statusBarColor">@color/c0</item></style>
+  <style name="A1" parent="A0"><item name="android:colorAccent">@color/c1</item><item name="android:statusBarColor">@color/c1</item></style>
+  <style name="A2" parent="A0"><item name="android:colorAccent">@color/c2</item><item name="android:statusBarColor">@color/c2</item></style>
+  <style name="A3" parent="A0"><item name="android:colorAccent">@color/c3</item><item name="android:statusBarColor">@color/c3</item></style>
+  <style name="A4" parent="A0"><item name="android:colorAccent">@color/c4</item><item name="android:statusBarColor">@color/c4</item></style>
+  <style name="A5" parent="A0"><item name="android:colorAccent">@color/c5</item><item name="android:statusBarColor">@color/c5</item></style>
+</resources>

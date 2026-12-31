@@ -1,0 +1,26 @@
+# Year Recap
+
+Android app that turns the photos and videos of a year into a full-screen recap.
+
+- Add many photos and videos at once, sorted oldest first
+- Text on each slide: size, color, font, and drag it to any place
+- Music from an audio file, or from a music app (Amazon Music, Spotify and others) playing in the background
+- One recap per year; **Past years** lists the ones already made
+- **Download as…** at the end saves an MP4: phone, wide or small
+- Settings: seconds per photo, app color, language (English, German, French, Spanish, Dutch)
+
+Songs from a music app are not saved in the MP4, because those apps protect them. Use an audio file for that.
+
+## Install
+
+Download the APK from [Releases](../../releases) and open it on the phone. Android 10 or newer.
+
+## Build
+
+Needs JDK 17 or newer and the Android SDK.
+
+```
+./gradlew assembleRelease testReleaseUnitTest
+```
+
+The APK is written to `build/outputs/apk/release/`.

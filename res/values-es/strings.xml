@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Resumen del año</string>
+  <string name="settings">Ajustes</string>
+  <string name="add">Añadir</string>
+  <string name="music">Música</string>
+  <string name="play">Reproducir</string>
+  <string name="empty">Toca Añadir para elegir fotos y vídeos</string>
+  <string name="no_text">Toca para añadir texto</string>
+  <string name="video">Vídeo</string>
+  <string name="up">Subir</string>
+  <string name="down">Bajar</string>
+  <string name="remove">Quitar</string>
+  <string name="no_music">Sin música</string>
+  <string name="pick_file">Archivo de audio del teléfono</string>
+  <string name="open_app">Reproducir desde %s</string>
+  <string name="music_hint">Inicia una canción en %s, vuelve y toca Reproducir.</string>
+  <string name="text_hint">Escribe un texto</string>
+  <string name="size">Tamaño del texto: %d</string>
+  <string name="color">Color del texto</string>
+  <string name="font">Fuente</string>
+  <string name="seconds">Cada foto se ve %d s</string>
+  <string name="language">Idioma</string>
+  <string name="system">Idioma del teléfono</string>
+  <string name="app_color">Color de la app</string>
+  <string name="missing">No se pudo abrir un archivo. Omitido.</string>
+  <string name="no_track">No se pudo abrir el archivo de música.</string>
+  <string name="full">La app admite como máximo %d fotos y vídeos entre todos los años.</string>
+  <string name="no_picker">No hay ninguna app para elegir archivos.</string>
+  <string name="paused">En pausa</string>
+  <string name="download_as">Descargar como…</string>
+  <string name="again">Ver otra vez</string>
+  <string name="close">Cerrar</string>
+  <string name="fmt_phone">Vídeo para móvil (1080 × 1920)</string>
+  <string name="fmt_wide">Vídeo ancho para TV y PC (1920 × 1080)</string>
+  <string name="fmt_small">Vídeo pequeño (720 × 1280)</string>
+  <string name="exporting">Creando el vídeo. Mantén la app abierta.</string>
+  <string name="saved">Guardado en tu galería, en Movies/Year Recap.</string>
+  <string name="export_failed">No se pudo crear el vídeo.</string>
+  <string name="app_music_skipped">Las canciones de una app de música no se pueden guardar en el vídeo. Para incluir música, elige un archivo de audio en Música.</string>
+  <string name="past_years">Años anteriores</string>
+  <string name="title">Resumen %d</string>
+  <string name="year_count">%1$d (%2$d fotos y vídeos)</string>
+  <string name="other_year">Otro año…</string>
+  <string name="move_hint">Arrastra el texto en la imagen para moverlo.</string>
+</resources>

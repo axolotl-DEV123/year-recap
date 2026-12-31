@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Jaaroverzicht</string>
+  <string name="settings">Instellingen</string>
+  <string name="add">Toevoegen</string>
+  <string name="music">Muziek</string>
+  <string name="play">Afspelen</string>
+  <string name="empty">Tik op Toevoegen om foto\'s en video\'s te kiezen</string>
+  <string name="no_text">Tik om tekst toe te voegen</string>
+  <string name="video">Video</string>
+  <string name="up">Omhoog</string>
+  <string name="down">Omlaag</string>
+  <string name="remove">Verwijderen</string>
+  <string name="no_music">Geen muziek</string>
+  <string name="pick_file">Audiobestand op deze telefoon</string>
+  <string name="open_app">Afspelen via %s</string>
+  <string name="music_hint">Start een nummer in %s, kom terug en tik op Afspelen.</string>
+  <string name="text_hint">Schrijf tekst</string>
+  <string name="size">Tekstgrootte: %d</string>
+  <string name="color">Tekstkleur</string>
+  <string name="font">Lettertype</string>
+  <string name="seconds">Elke foto is %d s zichtbaar</string>
+  <string name="language">Taal</string>
+  <string name="system">Taal van telefoon</string>
+  <string name="app_color">App-kleur</string>
+  <string name="missing">Een bestand kon niet worden geopend. Overgeslagen.</string>
+  <string name="no_track">Het muziekbestand kon niet worden geopend.</string>
+  <string name="full">De app kan maximaal %d foto\'s en video\'s bevatten, alle jaren samen.</string>
+  <string name="no_picker">Geen app gevonden om bestanden te kiezen.</string>
+  <string name="paused">Gepauzeerd</string>
+  <string name="download_as">Downloaden als…</string>
+  <string name="again">Opnieuw afspelen</string>
+  <string name="close">Sluiten</string>
+  <string name="fmt_phone">Video voor telefoon (1080 × 1920)</string>
+  <string name="fmt_wide">Brede video voor tv en pc (1920 × 1080)</string>
+  <string name="fmt_small">Kleine video (720 × 1280)</string>
+  <string name="exporting">Video wordt gemaakt. Houd de app open.</string>
+  <string name="saved">Opgeslagen in je galerij, in Movies/Year Recap.</string>
+  <string name="export_failed">De video kon niet worden gemaakt.</string>
+  <string name="app_music_skipped">Nummers uit een muziekapp kunnen niet in de video worden opgeslagen. Kies onder Muziek een audiobestand om muziek toe te voegen.</string>
+  <string name="past_years">Eerdere jaren</string>
+  <string name="title">Overzicht %d</string>
+  <string name="year_count">%1$d (%2$d foto\'s en video\'s)</string>
+  <string name="other_year">Ander jaar…</string>
+  <string name="move_hint">Sleep de tekst in het beeld om hem te verplaatsen.</string>
+</resources>

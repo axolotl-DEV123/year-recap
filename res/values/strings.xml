@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Year Recap</string>
+  <string name="settings">Settings</string>
+  <string name="add">Add</string>
+  <string name="music">Music</string>
+  <string name="play">Play</string>
+  <string name="empty">Tap Add to choose photos and videos</string>
+  <string name="no_text">Tap to add text</string>
+  <string name="video">Video</string>
+  <string name="up">Move up</string>
+  <string name="down">Move down</string>
+  <string name="remove">Remove</string>
+  <string name="no_music">No music</string>
+  <string name="pick_file">Audio file on this phone</string>
+  <string name="open_app">Play from %s</string>
+  <string name="music_hint">Start a song in %s, then come back and tap Play.</string>
+  <string name="text_hint">Write text</string>
+  <string name="size">Text size: %d</string>
+  <string name="color">Text color</string>
+  <string name="font">Font</string>
+  <string name="seconds">Each photo is visible for %d s</string>
+  <string name="language">Language</string>
+  <string name="system">Phone language</string>
+  <string name="app_color">App color</string>
+  <string name="missing">A file could not be opened. Skipped.</string>
+  <string name="no_track">The music file could not be opened.</string>
+  <string name="full">The app can hold at most %d photos and videos, all years together.</string>
+  <string name="no_picker">No app found for choosing files.</string>
+  <string name="paused">Paused</string>
+  <string name="download_as">Download as…</string>
+  <string name="again">Play again</string>
+  <string name="close">Close</string>
+  <string name="fmt_phone">Phone video (1080 × 1920)</string>
+  <string name="fmt_wide">Wide video for TV and PC (1920 × 1080)</string>
+  <string name="fmt_small">Small video (720 × 1280)</string>
+  <string name="exporting">Creating video. Keep the app open.</string>
+  <string name="saved">Saved to your gallery in Movies/Year Recap.</string>
+  <string name="export_failed">The video could not be created.</string>
+  <string name="app_music_skipped">Songs from a music app cannot be saved in the video. To include music, choose an audio file under Music.</string>
+  <string name="past_years">Past years</string>
+  <string name="title">Recap %d</string>
+  <string name="year_count">%1$d (%2$d photos and videos)</string>
+  <string name="other_year">Another year…</string>
+  <string name="move_hint">Drag the text in the picture to move it.</string>
+</resources>
