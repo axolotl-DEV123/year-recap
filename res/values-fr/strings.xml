@@ -13,7 +13,6 @@
   <string name="remove">Supprimer</string>
   <string name="no_music">Sans musique</string>
   <string name="pick_file">Fichier audio de ce téléphone</string>
-  <string name="open_app">Lire depuis %s</string>
   <string name="music_hint">Lancez un titre dans %s et laissez-le jouer. Puis revenez et touchez Lire.</string>
   <string name="text_hint">Écrire un texte</string>
   <string name="size">Taille du texte : %d</string>
@@ -55,4 +54,7 @@
   <string name="song_start">Le titre commence à %s</string>
   <string name="photo_time">Cette photo est visible %d s</string>
   <string name="photo_time_base">Cette photo est visible %d s (selon les paramètres)</string>
+  <string name="open_with">Ouvrir %s avec</string>
+  <string name="own_app">Appli %s</string>
+  <string name="no_browser">Aucune appli ni navigateur pour l\'ouvrir.</string>
 </resources>

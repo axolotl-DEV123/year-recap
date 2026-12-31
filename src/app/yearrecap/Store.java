@@ -91,6 +91,9 @@ class Store {
     /** "" for none, "app:<package>" for a music app, else the uri of an audio file. */
     static String music(Context c, int year) { return prefs(c).getString("music-" + year, ""); }
 
+    /** Website of the music service if it plays in a browser, else "". The browser is then the music app. */
+    static String site(Context c, int year) { return prefs(c).getString("site-" + year, ""); }
+
     /** Name of the chosen song, or "" if it is not known. */
     static String song(Context c, int year) { return prefs(c).getString("song-" + year, ""); }
 

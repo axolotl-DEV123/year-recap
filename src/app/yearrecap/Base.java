@@ -46,6 +46,19 @@ class Base extends Activity {
         } catch (android.content.pm.PackageManager.NameNotFoundException e) { return app; } // uninstalled since
     }
 
+    /** Opens the music app of a year, or its website in the chosen browser. Null if the app is gone. */
+    Intent musicIntent(int year) {
+        String app = Store.music(this, year).substring(4), site = Store.site(this, year);
+        return site.isEmpty() ? getPackageManager().getLaunchIntentForPackage(app)
+                : new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(site)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app);
+    }
+
+    void openMusic(int year) {
+        Intent open = musicIntent(year);
+        try { if (open != null) startActivity(open); }
+        catch (ActivityNotFoundException e) { toast(getString(R.string.no_browser)); }
+    }
+
     int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 

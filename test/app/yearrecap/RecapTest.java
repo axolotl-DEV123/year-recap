@@ -178,6 +178,33 @@ public class RecapTest {
         assertEquals(7, Store.seconds(c, Store.load(c, 2024).get(1)));
     }
 
+    @Test public void serviceCanPlayInABrowser() {
+        android.content.pm.ResolveInfo brave = new android.content.pm.ResolveInfo();
+        brave.activityInfo = new android.content.pm.ActivityInfo();
+        brave.activityInfo.packageName = "com.brave.browser";
+        brave.activityInfo.name = "Browser";
+        Shadows.shadowOf(c.getPackageManager()).addResolveInfoForIntent(new Intent(Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE), brave);
+        Shadows.shadowOf(c.getSystemService(android.app.NotificationManager.class))
+                .setNotificationListenerAccessGranted(Song.id(c), true);
+        Store.prefs(c).edit().putInt("year", 2024).commit();
+        try (ActivityController<Main> m = Robolectric.buildActivity(Main.class).setup().visible()) {
+            ReflectionHelpers.callInstanceMethod(m.get(), "music");
+            choose(4); // YouTube Music
+            choose(0); // its app is not installed, so Brave comes first
+            assertEquals("app:com.brave.browser", Store.music(c, 2024));
+            Intent open = Shadows.shadowOf(m.get()).getNextStartedActivity();
+            assertEquals("com.brave.browser", open.getPackage());
+            assertEquals("https://music.youtube.com", open.getDataString());
+        }
+    }
+
+    private static void choose(int row) {
+        android.widget.ListView l = ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+        l.performItemClick(null, row, row);
+        ShadowLooper.idleMainLooper();
+    }
+
     @Test public void otherSongLoadedIsReplacedByTheChosenOne() {
         List<String> orders = new ArrayList<>();
         musicApp("Rain", orders);

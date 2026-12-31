@@ -13,7 +13,6 @@
   <string name="remove">Quitar</string>
   <string name="no_music">Sin música</string>
   <string name="pick_file">Archivo de audio del teléfono</string>
-  <string name="open_app">Reproducir desde %s</string>
   <string name="music_hint">Inicia una canción en %s y déjala sonando. Luego vuelve y toca Reproducir.</string>
   <string name="text_hint">Escribe un texto</string>
   <string name="size">Tamaño del texto: %d</string>
@@ -55,4 +54,7 @@
   <string name="song_start">La canción empieza en %s</string>
   <string name="photo_time">Esta foto se ve %d s</string>
   <string name="photo_time_base">Esta foto se ve %d s (según los ajustes)</string>
+  <string name="open_with">Abrir %s con</string>
+  <string name="own_app">App %s</string>
+  <string name="no_browser">No hay ninguna app ni navegador para abrirlo.</string>
 </resources>

@@ -13,7 +13,6 @@
   <string name="remove">Remove</string>
   <string name="no_music">No music</string>
   <string name="pick_file">Audio file on this phone</string>
-  <string name="open_app">Play from %s</string>
   <string name="music_hint">Start a song in %s and leave it playing. Then come back and tap Play.</string>
   <string name="text_hint">Write text</string>
   <string name="size">Text size: %d</string>
@@ -55,4 +54,7 @@
   <string name="song_start">Song starts at %s</string>
   <string name="photo_time">This photo is visible for %d s</string>
   <string name="photo_time_base">This photo is visible for %d s (from the settings)</string>
+  <string name="open_with">Open %s with</string>
+  <string name="own_app">%s app</string>
+  <string name="no_browser">No app or browser found to open this.</string>
 </resources>

@@ -13,7 +13,6 @@
   <string name="remove">Entfernen</string>
   <string name="no_music">Keine Musik</string>
   <string name="pick_file">Audiodatei auf diesem Handy</string>
-  <string name="open_app">Aus %s abspielen</string>
   <string name="music_hint">Starte einen Song in %s und lass ihn laufen. Komm dann zurück und tippe auf Abspielen.</string>
   <string name="text_hint">Text schreiben</string>
   <string name="size">Textgröße: %d</string>
@@ -55,4 +54,7 @@
   <string name="song_start">Song startet bei %s</string>
   <string name="photo_time">Dieses Foto ist %d s sichtbar</string>
   <string name="photo_time_base">Dieses Foto ist %d s sichtbar (aus den Einstellungen)</string>
+  <string name="open_with">%s öffnen mit</string>
+  <string name="own_app">%s-App</string>
+  <string name="no_browser">Keine App und kein Browser zum Öffnen gefunden.</string>
 </resources>

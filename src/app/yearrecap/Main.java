@@ -2,7 +2,7 @@ package app.yearrecap;
 
 import android.app.AlertDialog;
 import android.content.*;
-import android.content.pm.PackageManager;
+import android.content.pm.*;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -19,8 +19,13 @@ import java.util.concurrent.*;
 /** Slide list with Add, Music and Play. */
 public class Main extends Base {
     static final int MEDIA = 1, TRACK = 2;
-    static final String[] MUSIC_APPS = {"com.amazon.mp3", "com.spotify.music", "com.google.android.apps.youtube.music",
-            "com.apple.android.music", "deezer.android.app", "com.soundcloud.android"};
+    /** Name, app and website of each music service. */
+    static final String[][] SERVICES = {{"Amazon Music", "com.amazon.mp3", "https://music.amazon.com"},
+            {"Spotify", "com.spotify.music", "https://open.spotify.com"},
+            {"YouTube Music", "com.google.android.apps.youtube.music", "https://music.youtube.com"},
+            {"Apple Music", "com.apple.android.music", "https://music.apple.com"},
+            {"Deezer", "deezer.android.app", "https://www.deezer.com"},
+            {"SoundCloud", "com.soundcloud.android", "https://soundcloud.com"}};
     private int year;
     private TextView title, song;
     private ProgressBar importing;
@@ -280,7 +285,7 @@ public class Main extends Base {
 
     private void setMusic(String m, String name) {
         Store.prefs(this).edit().putString("music-" + Store.year(this), m).putString("song-" + Store.year(this), name)
-                .remove("start-" + Store.year(this)).apply();
+                .remove("start-" + Store.year(this)).remove("site-" + Store.year(this)).apply();
         Store.releaseUnused(this);
         reload();
     }
@@ -311,8 +316,7 @@ public class Main extends Base {
 
     private void openApp(String app, int hint) {
         toast(getString(hint, appName(app)));
-        Intent open = getPackageManager().getLaunchIntentForPackage(app);
-        if (open != null) startActivity(open);
+        openMusic(Store.year(this));
     }
 
     /** Back on this screen: goes on with choosing a song, if that was under way. */
@@ -328,30 +332,51 @@ public class Main extends Base {
         String name = Song.name(p);
         if (name.isEmpty()) { toast(getString(R.string.no_song, appName(app))); return; }
         p.getTransportControls().pause(); // it starts with the recap
-        setMusic(m, name);
+        Store.prefs(this).edit().putString("song-" + Store.year(this), name).apply(); // same app, site and start point
+        reload();
         toast(getString(R.string.song_picked, name));
     }
 
     private void music() {
-        PackageManager pm = getPackageManager();
         List<String> names = new ArrayList<>(Arrays.asList(getString(R.string.no_music), getString(R.string.pick_file)));
-        List<String> apps = new ArrayList<>();
-        for (String p : MUSIC_APPS) try {
-            String l = pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString();
-            apps.add(p);
-            names.add(getString(R.string.open_app, l));
-        } catch (PackageManager.NameNotFoundException e) { /* not installed: not offered */ }
-        String now = Store.music(this, year);
-        int chosen = now.isEmpty() ? 0 : now.startsWith("app:") ? apps.indexOf(now.substring(4)) + 2 : 1;
+        String now = Store.music(this, year), site = Store.site(this, year);
+        int chosen = now.isEmpty() ? 0 : now.startsWith("app:") ? -1 : 1;
+        for (String[] s : SERVICES) {
+            if (site.isEmpty() ? now.equals("app:" + s[1]) : site.equals(s[2])) chosen = names.size();
+            names.add(s[0]);
+        }
         new AlertDialog.Builder(this).setTitle(R.string.music)
                 .setSingleChoiceItems(names.toArray(new String[0]), chosen, (dlg, n) -> {
                     dlg.dismiss();
                     if (n == 0) setMusic("", "");
                     else if (n == 1) pick(TRACK);
-                    else {
-                        setMusic("app:" + apps.get(n - 2), "");
-                        pickSong(apps.get(n - 2));
-                    }
+                    else openWith(SERVICES[n - 2]);
+                }).show();
+    }
+
+    /** Asks whether a service plays in its own app or in one of the browsers on this phone. */
+    private void openWith(String[] service) {
+        PackageManager pm = getPackageManager();
+        List<String> apps = new ArrayList<>(), names = new ArrayList<>();
+        boolean own = pm.getLaunchIntentForPackage(service[1]) != null;
+        if (own) {
+            apps.add(service[1]);
+            names.add(getString(R.string.own_app, service[0]));
+        }
+        // An address no app claims for itself, so that only browsers answer.
+        Intent web = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE);
+        for (ResolveInfo b : pm.queryIntentActivities(web, PackageManager.MATCH_ALL))
+            if (!apps.contains(b.activityInfo.packageName)) {
+                apps.add(b.activityInfo.packageName);
+                names.add(appName(b.activityInfo.packageName));
+            }
+        if (apps.isEmpty()) { toast(getString(R.string.no_browser)); return; }
+        new AlertDialog.Builder(this).setTitle(getString(R.string.open_with, service[0]))
+                .setItems(names.toArray(new String[0]), (d, i) -> {
+                    setMusic("app:" + apps.get(i), "");
+                    if (i > 0 || !own)
+                        Store.prefs(this).edit().putString("site-" + Store.year(this), service[2]).apply();
+                    pickSong(apps.get(i));
                 }).show();
     }
 }

@@ -250,12 +250,12 @@ public class Player extends Base {
 
     private void silent() {
         String app = music.substring(4), name = appName(app);
-        Intent open = getPackageManager().getLaunchIntentForPackage(app);
+        Intent open = musicIntent(year);
         AlertDialog.Builder b = new AlertDialog.Builder(this).setMessage(exact()
                         ? getString(R.string.song_silent, name, song) : getString(R.string.music_silent, name))
                 .setNegativeButton(R.string.no_music, (d, i) -> { music = ""; begin(); })
                 .setOnCancelListener(d -> finish());
-        if (open != null) b.setPositiveButton(getString(R.string.open_it, name), (d, i) -> startActivity(open));
+        if (open != null) b.setPositiveButton(getString(R.string.open_it, name), (d, i) -> openMusic(year));
         silent = b.show();
     }
 

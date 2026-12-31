@@ -13,7 +13,6 @@
   <string name="remove">Verwijderen</string>
   <string name="no_music">Geen muziek</string>
   <string name="pick_file">Audiobestand op deze telefoon</string>
-  <string name="open_app">Afspelen via %s</string>
   <string name="music_hint">Start een nummer in %s en laat het spelen. Kom dan terug en tik op Afspelen.</string>
   <string name="text_hint">Schrijf tekst</string>
   <string name="size">Tekstgrootte: %d</string>
@@ -55,4 +54,7 @@
   <string name="song_start">Nummer begint bij %s</string>
   <string name="photo_time">Deze foto is %d s zichtbaar</string>
   <string name="photo_time_base">Deze foto is %d s zichtbaar (uit de instellingen)</string>
+  <string name="open_with">%s openen met</string>
+  <string name="own_app">%s-app</string>
+  <string name="no_browser">Geen app of browser gevonden om dit te openen.</string>
 </resources>
