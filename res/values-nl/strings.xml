@@ -45,4 +45,14 @@
   <string name="move_hint">Sleep de tekst in het beeld om hem te verplaatsen.</string>
   <string name="music_silent">%s speelt niets af. Start daar het nummer en laat het spelen, niet pauzeren. Kom dan terug. Stopt het als je de app verlaat, dan staat je abonnement geen afspelen op de achtergrond toe.</string>
   <string name="open_it">%s openen</string>
+  <string name="access_why">Om je nummer te tonen en vanaf het begin te starten, heeft Jaaroverzicht meldingstoegang nodig. Android heeft hiervoor geen kleinere machtiging. De app gebruikt die alleen om de muziek te bedienen en leest je meldingen niet.\n\nIs de schakelaar geblokkeerd: open de Android-instellingen, Apps, Jaaroverzicht, tik op ⋮ en kies Beperkte instellingen toestaan. Probeer het daarna opnieuw.</string>
+  <string name="allow">Toestaan</string>
+  <string name="not_now">Niet nu</string>
+  <string name="pick_hint">Start het gewenste nummer in %s en kom dan terug. Het wordt automatisch gekozen.</string>
+  <string name="song_picked">Gekozen: %s</string>
+  <string name="no_song">Geen nummer gevonden. Start er eerst een in %s.</string>
+  <string name="song_silent">%1$s heeft ‘%2$s’ niet gestart. Open %1$s, start dat nummer en kom dan terug. Stopt het als je de app verlaat, dan staat je abonnement geen afspelen op de achtergrond toe.</string>
+  <string name="song_start">Nummer begint bij %s</string>
+  <string name="photo_time">Deze foto is %d s zichtbaar</string>
+  <string name="photo_time_base">Deze foto is %d s zichtbaar (uit de instellingen)</string>
 </resources>

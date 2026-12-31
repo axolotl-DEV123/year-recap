@@ -45,4 +45,14 @@
   <string name="move_hint">Ziehe den Text im Bild, um ihn zu verschieben.</string>
   <string name="music_silent">%s spielt nichts ab. Starte dort den Song und lass ihn laufen, nicht pausieren. Komm dann zurück. Stoppt er beim Verlassen der App, erlaubt dein Tarif dort keine Hintergrundwiedergabe.</string>
   <string name="open_it">%s öffnen</string>
+  <string name="access_why">Um deinen Song anzuzeigen und von Anfang an zu starten, braucht Jahresrückblick den Benachrichtigungszugriff. Eine kleinere Berechtigung gibt es bei Android dafür nicht. Die App steuert damit nur die Musik und liest deine Benachrichtigungen nicht.\n\nIst der Schalter gesperrt: Öffne die Android-Einstellungen, Apps, Jahresrückblick, tippe auf ⋮ und wähle Eingeschränkte Einstellungen zulassen. Versuche es dann noch einmal.</string>
+  <string name="allow">Erlauben</string>
+  <string name="not_now">Nicht jetzt</string>
+  <string name="pick_hint">Starte den gewünschten Song in %s und komm dann zurück. Er wird automatisch ausgewählt.</string>
+  <string name="song_picked">Ausgewählt: %s</string>
+  <string name="no_song">Kein Song gefunden. Starte zuerst einen in %s.</string>
+  <string name="song_silent">%1$s hat „%2$s“ nicht gestartet. Öffne %1$s, starte den Song und komm dann zurück. Stoppt er beim Verlassen der App, erlaubt dein Tarif dort keine Hintergrundwiedergabe.</string>
+  <string name="song_start">Song startet bei %s</string>
+  <string name="photo_time">Dieses Foto ist %d s sichtbar</string>
+  <string name="photo_time_base">Dieses Foto ist %d s sichtbar (aus den Einstellungen)</string>
 </resources>

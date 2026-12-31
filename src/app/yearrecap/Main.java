@@ -7,7 +7,9 @@ import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.media.session.MediaController;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.util.*;
 import android.view.*;
 import android.widget.*;
@@ -20,7 +22,7 @@ public class Main extends Base {
     static final String[] MUSIC_APPS = {"com.amazon.mp3", "com.spotify.music", "com.google.android.apps.youtube.music",
             "com.apple.android.music", "deezer.android.app", "com.soundcloud.android"};
     private int year;
-    private TextView title;
+    private TextView title, song;
     private ProgressBar importing;
     private List<Store.Slide> slides = new ArrayList<>();
     private final ExecutorService io = Executors.newFixedThreadPool(2);
@@ -66,6 +68,12 @@ public class Main extends Base {
         lv.setEmptyView(empty);
         root.addView(mid, new LinearLayout.LayoutParams(-1, 0, 1));
 
+        song = label("");
+        song.setPadding(dp(16), dp(12), dp(16), dp(8));
+        song.setMaxLines(2);
+        song.setOnClickListener(v -> music());
+        root.addView(song);
+
         LinearLayout bar = new LinearLayout(this);
         bar.setPadding(dp(8), dp(4), dp(8), dp(4));
         bar.addView(button(R.string.add, v -> pick(MEDIA)), new LinearLayout.LayoutParams(0, -2, 1));
@@ -83,6 +91,7 @@ public class Main extends Base {
 
     @Override protected void onResume() {
         super.onResume();
+        songPicked();
         reload();
     }
 
@@ -95,6 +104,9 @@ public class Main extends Base {
     private void reload() {
         year = Store.year(this);
         title.setText(getString(R.string.title, year));
+        String m = Store.music(this, year), s = Store.song(this, year);
+        song.setVisibility(m.isEmpty() ? View.GONE : View.VISIBLE);
+        song.setText("♪ " + (!s.isEmpty() ? s : m.startsWith("app:") ? appName(m.substring(4)) : getString(R.string.pick_file)));
         slides = Store.load(this, year);
         list.notifyDataSetChanged();
     }
@@ -175,7 +187,7 @@ public class Main extends Base {
         if (result != RESULT_OK || d == null) return;
         if (what == TRACK) {
             if (d.getData() == null || !keep(d.getData())) { toast(getString(R.string.no_track)); return; }
-            setMusic(d.getData().toString());
+            setMusic(d.getData().toString(), fileName(d.getData()));
             return;
         }
         List<Uri> picked = new ArrayList<>();
@@ -259,19 +271,74 @@ public class Main extends Base {
         } catch (RuntimeException e) { Log.w("YearRecap", "date", e); return 0; } // provider without dates
     }
 
-    private void setMusic(String m) {
-        Store.prefs(this).edit().putString("music-" + Store.year(this), m).apply();
+    private String fileName(Uri u) {
+        try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            String n = c != null && c.moveToFirst() ? c.getString(0) : null;
+            return n == null ? "" : n.replaceFirst("\\.\\w{2,4}$", "");
+        } catch (RuntimeException e) { Log.w("YearRecap", "name", e); return ""; } // provider without names
+    }
+
+    private void setMusic(String m, String name) {
+        Store.prefs(this).edit().putString("music-" + Store.year(this), m).putString("song-" + Store.year(this), name)
+                .remove("start-" + Store.year(this)).apply();
         Store.releaseUnused(this);
+        reload();
+    }
+
+    // Choosing a song in a music app leaves this screen, so the step is stored: 1 = getting access, 2 = in the music app.
+    private void step(int n) { Store.prefs(this).edit().putInt("pick", n).apply(); }
+
+    private void pickSong(String app) {
+        if (Song.allowed(this)) {
+            step(2);
+            openApp(app, R.string.pick_hint);
+            return;
+        }
+        step(1);
+        new AlertDialog.Builder(this).setMessage(R.string.access_why)
+                .setPositiveButton(R.string.allow, (d, i) -> {
+                    Intent all = new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                    try {
+                        startActivity(android.os.Build.VERSION.SDK_INT < 30 ? all
+                                : new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                        Song.id(this).flattenToString()));
+                    } catch (ActivityNotFoundException e) { startActivity(all); }
+                })
+                .setNegativeButton(R.string.not_now, (d, i) -> { step(0); openApp(app, R.string.music_hint); })
+                .setOnCancelListener(d -> step(0)).show();
+    }
+
+    private void openApp(String app, int hint) {
+        toast(getString(hint, appName(app)));
+        Intent open = getPackageManager().getLaunchIntentForPackage(app);
+        if (open != null) startActivity(open);
+    }
+
+    /** Back on this screen: goes on with choosing a song, if that was under way. */
+    private void songPicked() {
+        int step = Store.prefs(this).getInt("pick", 0);
+        String m = Store.music(this, Store.year(this));
+        if (step == 0 || !m.startsWith("app:")) return;
+        String app = m.substring(4);
+        if (step == 1 && Song.allowed(this)) { pickSong(app); return; }
+        step(0);
+        if (step == 1) return; // access was refused: the recap still sends a plain "play"
+        MediaController p = Song.player(this, app);
+        String name = Song.name(p);
+        if (name.isEmpty()) { toast(getString(R.string.no_song, appName(app))); return; }
+        p.getTransportControls().pause(); // it starts with the recap
+        setMusic(m, name);
+        toast(getString(R.string.song_picked, name));
     }
 
     private void music() {
         PackageManager pm = getPackageManager();
         List<String> names = new ArrayList<>(Arrays.asList(getString(R.string.no_music), getString(R.string.pick_file)));
-        List<String> apps = new ArrayList<>(), labels = new ArrayList<>();
+        List<String> apps = new ArrayList<>();
         for (String p : MUSIC_APPS) try {
             String l = pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString();
             apps.add(p);
-            labels.add(l);
             names.add(getString(R.string.open_app, l));
         } catch (PackageManager.NameNotFoundException e) { /* not installed: not offered */ }
         String now = Store.music(this, year);
@@ -279,13 +346,11 @@ public class Main extends Base {
         new AlertDialog.Builder(this).setTitle(R.string.music)
                 .setSingleChoiceItems(names.toArray(new String[0]), chosen, (dlg, n) -> {
                     dlg.dismiss();
-                    if (n == 0) setMusic("");
+                    if (n == 0) setMusic("", "");
                     else if (n == 1) pick(TRACK);
                     else {
-                        setMusic("app:" + apps.get(n - 2));
-                        toast(getString(R.string.music_hint, labels.get(n - 2)));
-                        Intent open = pm.getLaunchIntentForPackage(apps.get(n - 2));
-                        if (open != null) startActivity(open);
+                        setMusic("app:" + apps.get(n - 2), "");
+                        pickSong(apps.get(n - 2));
                     }
                 }).show();
     }

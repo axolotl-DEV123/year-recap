@@ -20,6 +20,7 @@ class Store {
         String uri, text = "", font = FONTS[0];
         boolean video;
         int size = 32, color = TEXT_COLORS[0];
+        int seconds; // 0: use the time from the settings
         float x = 0.5f, y = 0.85f; // center of the text, as a part of the frame
     }
 
@@ -63,6 +64,7 @@ class Store {
                 s.font = o.getString("font");
                 s.size = o.getInt("size");
                 s.color = o.getInt("color");
+                s.seconds = o.optInt("seconds");
                 s.x = (float) o.optDouble("x", s.x);
                 s.y = (float) o.optDouble("y", s.y);
                 out.add(s);
@@ -77,14 +79,20 @@ class Store {
             for (Slide s : slides)
                 a.put(new JSONObject().put("uri", s.uri).put("video", s.video).put("text", s.text)
                         .put("font", s.font).put("size", s.size).put("color", s.color)
-                        .put("x", s.x).put("y", s.y));
+                        .put("seconds", s.seconds).put("x", s.x).put("y", s.y));
         } catch (JSONException e) { throw new IllegalStateException(e); }
         prefs(c).edit().putString("slides-" + year, a.toString()).apply();
     }
 
     static int seconds(Context c) { return prefs(c).getInt("seconds", 4); }
+    static int seconds(Context c, Slide s) { return s.seconds > 0 ? s.seconds : seconds(c); }
+    /** Second of the song at which the music of a year begins. */
+    static int songStart(Context c, int year) { return prefs(c).getInt("start-" + year, 0); }
     /** "" for none, "app:<package>" for a music app, else the uri of an audio file. */
     static String music(Context c, int year) { return prefs(c).getString("music-" + year, ""); }
+
+    /** Name of the chosen song, or "" if it is not known. */
+    static String song(Context c, int year) { return prefs(c).getString("song-" + year, ""); }
 
     /** Gives back file permissions that no slide and no track of any year uses any more. */
     static void releaseUnused(Context c) {

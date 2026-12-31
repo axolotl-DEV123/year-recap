@@ -82,7 +82,7 @@ class Export {
         List<EditedMediaItem> items = new ArrayList<>();
         for (Store.Slide s : slides) {
             MediaItem.Builder m = new MediaItem.Builder().setUri(s.uri);
-            if (!s.video) m.setImageDurationMs(Store.seconds(ui) * 1000L);
+            if (!s.video) m.setImageDurationMs(Store.seconds(ui, s) * 1000L);
             List<Effect> effects = new ArrayList<>();
             effects.add(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT));
             if (!s.text.isEmpty()) effects.add(new OverlayEffect(Collections.singletonList(new Caption(s))));
@@ -95,7 +95,8 @@ class Export {
         // Without a track, photos need silence so that the sound of later videos stays in place.
         parts.add(new EditedMediaItemSequence.Builder(items).experimentalSetForceAudioTrack(!track).build());
         if (track) parts.add(new EditedMediaItemSequence.Builder(
-                new EditedMediaItem.Builder(MediaItem.fromUri(music)).setRemoveVideo(true).build())
+                new EditedMediaItem.Builder(new MediaItem.Builder().setUri(music).setClippingConfiguration(
+                        new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(songStart()).build()).build()).setRemoveVideo(true).build())
                 .setIsLooping(true).build());
         Composition c = new Composition.Builder(parts)
                 .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build();
@@ -106,6 +107,17 @@ class Export {
                 }).build();
         transformer.start(c, file.getPath());
         progress();
+    }
+
+    /** Milliseconds into the song, or 0 if the song is not that long. */
+    private long songStart() {
+        long at = Store.songStart(ui, year) * 1000L;
+        if (at == 0 || !music.equals(Store.music(ui, year))) return 0; // a file picked only for this video
+        try (android.media.MediaMetadataRetriever m = new android.media.MediaMetadataRetriever()) {
+            m.setDataSource(ui, Uri.parse(music));
+            String length = m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION);
+            return length != null && at < Long.parseLong(length) ? at : 0;
+        } catch (Exception e) { Log.w("YearRecap", "song length", e); return 0; }
     }
 
     private void progress() {

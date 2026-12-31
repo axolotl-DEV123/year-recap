@@ -40,6 +40,12 @@ class Base extends Activity {
     int accent() { return Store.prefs(this).getInt("accent", 0); }
     private String look() { return Store.prefs(this).getString("lang", "") + accent(); }
 
+    String appName(String app) {
+        try {
+            return getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString();
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { return app; } // uninstalled since
+    }
+
     int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 

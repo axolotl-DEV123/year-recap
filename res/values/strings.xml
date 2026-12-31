@@ -45,4 +45,14 @@
   <string name="move_hint">Drag the text in the picture to move it.</string>
   <string name="music_silent">%s is not playing. Start the song there and leave it playing, do not pause it. Then come back. If it stops when you leave the app, your plan there does not allow background play.</string>
   <string name="open_it">Open %s</string>
+  <string name="access_why">To show your song and start it from the beginning, Year Recap needs notification access. Android has no smaller permission for this. The app uses it only to control the music and does not read your notifications.\n\nIf the switch is blocked: open the Android settings, Apps, Year Recap, tap ⋮ and choose Allow restricted settings. Then try again.</string>
+  <string name="allow">Allow</string>
+  <string name="not_now">Not now</string>
+  <string name="pick_hint">Start the song you want in %s, then come back. It is selected automatically.</string>
+  <string name="song_picked">Selected: %s</string>
+  <string name="no_song">No song found. Start one in %s first.</string>
+  <string name="song_silent">%1$s did not start “%2$s”. Open %1$s, start that song, then come back. If it stops when you leave the app, your plan there does not allow background play.</string>
+  <string name="song_start">Song starts at %s</string>
+  <string name="photo_time">This photo is visible for %d s</string>
+  <string name="photo_time_base">This photo is visible for %d s (from the settings)</string>
 </resources>

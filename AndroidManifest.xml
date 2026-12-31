@@ -21,5 +21,11 @@
     <activity android:name=".Settings"/>
     <activity android:name=".Player"
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"/>
+    <service android:name=".Song" android:exported="true"
+        android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+      <meta-data android:name="android.service.notification.disabled_filter_types"
+          android:value="conversations|alerting|ongoing|silent"/>
+    </service>
   </application>
 </manifest>

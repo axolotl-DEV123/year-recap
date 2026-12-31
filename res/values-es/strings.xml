@@ -45,4 +45,14 @@
   <string name="move_hint">Arrastra el texto en la imagen para moverlo.</string>
   <string name="music_silent">%s no está sonando. Inicia allí la canción y déjala sonando, sin pausarla. Luego vuelve. Si se detiene al salir de la app, tu plan no permite la reproducción en segundo plano.</string>
   <string name="open_it">Abrir %s</string>
+  <string name="access_why">Para mostrar tu canción e iniciarla desde el principio, la app necesita acceso a las notificaciones. Android no tiene un permiso más limitado para esto. La app solo lo usa para controlar la música y no lee tus notificaciones.\n\nSi el interruptor está bloqueado: abre los ajustes de Android, Aplicaciones, Resumen del año, toca ⋮ y elige Permitir ajustes restringidos. Luego inténtalo de nuevo.</string>
+  <string name="allow">Permitir</string>
+  <string name="not_now">Ahora no</string>
+  <string name="pick_hint">Inicia la canción que quieras en %s y vuelve. Se elige automáticamente.</string>
+  <string name="song_picked">Elegida: %s</string>
+  <string name="no_song">No se encontró ninguna canción. Inicia una en %s primero.</string>
+  <string name="song_silent">%1$s no inició «%2$s». Abre %1$s, inicia esa canción y vuelve. Si se detiene al salir de la app, tu plan no permite la reproducción en segundo plano.</string>
+  <string name="song_start">La canción empieza en %s</string>
+  <string name="photo_time">Esta foto se ve %d s</string>
+  <string name="photo_time_base">Esta foto se ve %d s (según los ajustes)</string>
 </resources>

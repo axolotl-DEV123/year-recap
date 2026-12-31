@@ -8,6 +8,10 @@ public class Settings extends Base {
     static final String[] LANGS = {"", "en", "de", "fr", "es", "nl"};
     static final String[] NAMES = {null, "English", "Deutsch", "Français", "Español", "Nederlands"};
 
+    private String songStart(int s) {
+        return getString(R.string.song_start, String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         LinearLayout form = column();
@@ -18,6 +22,14 @@ public class Settings extends Base {
         form.addView(slider(1, 20, Store.seconds(this), v -> {
             Store.prefs(this).edit().putInt("seconds", v).apply();
             sec.setText(getString(R.string.seconds, v));
+        }));
+
+        int year = Store.year(this);
+        TextView from = label(songStart(Store.songStart(this, year)));
+        form.addView(from);
+        form.addView(slider(0, 300, Store.songStart(this, year), v -> {
+            Store.prefs(this).edit().putInt("start-" + year, v).apply();
+            from.setText(songStart(v));
         }));
 
         form.addView(label(getString(R.string.app_color)));

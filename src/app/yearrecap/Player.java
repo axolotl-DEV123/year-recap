@@ -2,9 +2,10 @@ package app.yearrecap;
 
 import android.app.AlertDialog;
 import android.content.*;
-import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.media.*;
+import android.media.session.MediaController;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.*;
 import android.util.Log;
@@ -27,7 +28,9 @@ public class Player extends Base {
     private Export export;
     private AudioManager audio;
     private AudioFocusRequest focus;
-    private String music;
+    private String music, song;
+    private boolean cued, searched; // the chosen song was told to start; to load
+    private int start; // milliseconds into the song
     private MediaPlayer track;
     private boolean trackReady, running, userPaused, photoReady, videoLost;
     private int at = -1, videoPos; // at is -1 until the recap starts
@@ -41,6 +44,8 @@ public class Player extends Base {
         year = getIntent().getIntExtra("year", 0);
         slides = Store.load(this, year);
         music = Store.music(this, year);
+        song = Store.song(this, year);
+        start = Store.songStart(this, year) * 1000;
         audio = getSystemService(AudioManager.class);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -62,6 +67,14 @@ public class Player extends Base {
         end.addView(button(R.string.again, v -> {
             end.setVisibility(View.GONE);
             userPaused = false;
+            if (music.startsWith("app:")) {
+                at = -1;
+                image.setImageBitmap(null);
+                text.show(new Store.Slide());
+                awaitMusic(20);
+                return;
+            }
+            if (trackReady) track.seekTo(start);
             show(0);
             run(true);
         }), dp(240), -2);
@@ -96,8 +109,13 @@ public class Player extends Base {
                 }, h).build();
         track = new MediaPlayer();
         track.setAudioAttributes(attr);
-        track.setLooping(true);
-        track.setOnPreparedListener(m -> { trackReady = true; if (running) m.start(); });
+        track.setOnCompletionListener(m -> { if (trackReady) { m.seekTo(start); m.start(); } });
+        track.setOnPreparedListener(m -> {
+            if (start >= m.getDuration()) start = 0;
+            m.seekTo(start);
+            trackReady = true;
+            if (running) m.start();
+        });
         track.setOnErrorListener((m, a, c) -> { trackFailed(null); return true; });
         try {
             track.setDataSource(this, Uri.parse(music));
@@ -153,7 +171,7 @@ public class Player extends Base {
         image.animate().alpha(1f).setDuration(400);
         text.show(s);
         photoReady = true;
-        left = Store.seconds(this) * 1000L;
+        left = Store.seconds(this, s) * 1000L;
         if (running) arm();
     }
 
@@ -192,10 +210,37 @@ public class Player extends Base {
 
     /** Asks the music app to play and starts the recap once sound is really coming out. */
     private void awaitMusic(int tries) {
-        if (audio.isMusicActive()) { begin(); return; }
+        boolean exact = exact();
+        if (tries == 20) cued = searched = false;
+        if (exact ? cue(tries) : audio.isMusicActive()) { begin(); return; }
         if (tries == 0) { silent(); return; }
-        if (tries % 5 == 0) key(KeyEvent.KEYCODE_MEDIA_PLAY);
+        if (!exact && tries % 5 == 0) key(KeyEvent.KEYCODE_MEDIA_PLAY);
         h.postDelayed(() -> awaitMusic(tries - 1), 300);
+    }
+
+    /** True if one chosen song can be controlled, not only "play whatever was last". */
+    private boolean exact() { return !song.isEmpty() && music.startsWith("app:") && Song.allowed(this); }
+
+    /** Loads the chosen song at its start point. Returns true once it plays. */
+    private boolean cue(int tries) {
+        MediaController m = Song.player(this, music.substring(4));
+        if (m == null) return false;
+        PlaybackState s = m.getPlaybackState();
+        boolean same = song.equals(Song.name(m));
+        if (!cued && same) {
+            m.getTransportControls().seekTo(start);
+            m.getTransportControls().play();
+            cued = true;
+            return false;
+        }
+        if (!same && !searched && s != null && (s.getActions() & PlaybackState.ACTION_PLAY_FROM_SEARCH) != 0) {
+            m.getTransportControls().playFromSearch(song.replace(" – ", " "), null); // another song is loaded now
+            searched = true;
+            return false;
+        }
+        boolean plays = same && s != null && s.getState() == PlaybackState.STATE_PLAYING;
+        if (cued && same && !plays && tries % 5 == 0) m.getTransportControls().play();
+        return cued && plays;
     }
 
     private void begin() {
@@ -204,12 +249,10 @@ public class Player extends Base {
     }
 
     private void silent() {
-        String app = music.substring(4), name = app;
-        try {
-            name = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(app, 0)).toString();
-        } catch (PackageManager.NameNotFoundException e) { Log.w("YearRecap", "music app is gone", e); }
+        String app = music.substring(4), name = appName(app);
         Intent open = getPackageManager().getLaunchIntentForPackage(app);
-        AlertDialog.Builder b = new AlertDialog.Builder(this).setMessage(getString(R.string.music_silent, name))
+        AlertDialog.Builder b = new AlertDialog.Builder(this).setMessage(exact()
+                        ? getString(R.string.song_silent, name, song) : getString(R.string.music_silent, name))
                 .setNegativeButton(R.string.no_music, (d, i) -> { music = ""; begin(); })
                 .setOnCancelListener(d -> finish());
         if (open != null) b.setPositiveButton(getString(R.string.open_it, name), (d, i) -> startActivity(open));
@@ -239,7 +282,10 @@ public class Player extends Base {
             if (v) { videoPos = video.getCurrentPosition(); video.pause(); }
         }
         if (music.startsWith("app:")) {
-            key(on ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PAUSE);
+            MediaController m = exact() ? Song.player(this, music.substring(4)) : null;
+            if (m == null) key(on ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PAUSE);
+            else if (on) m.getTransportControls().play();
+            else m.getTransportControls().pause();
         } else if (track != null) {
             if (on) audio.requestAudioFocus(focus);
             if (trackReady) { if (on) track.start(); else track.pause(); }

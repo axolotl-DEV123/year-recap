@@ -64,6 +64,12 @@ public class Edit extends Base {
         form.addView(words);
         form.addView(label(getString(R.string.move_hint)));
 
+        if (!s.video) {
+            TextView time = label(time());
+            form.addView(time);
+            form.addView(slider(0, 20, s.seconds, v -> { s.seconds = v; time.setText(time()); }));
+        }
+
         TextView size = label(getString(R.string.size, s.size));
         form.addView(size);
         form.addView(slider(12, 96, s.size, v -> {
@@ -102,6 +108,10 @@ public class Edit extends Base {
         root.addView(stage, new LinearLayout.LayoutParams(-1, 0, 3));
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 2));
         setContentView(root);
+    }
+
+    private String time() {
+        return getString(s.seconds > 0 ? R.string.photo_time : R.string.photo_time_base, Store.seconds(this, s));
     }
 
     @Override protected void onPause() {

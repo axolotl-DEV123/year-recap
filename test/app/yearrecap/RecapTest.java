@@ -4,9 +4,11 @@ import static org.junit.Assert.*;
 
 import android.content.Context;
 import android.content.Intent;
+import android.media.MediaMetadata;
+import android.media.session.*;
 import android.os.SystemClock;
 import android.view.*;
-import android.widget.*;
+import android.widget.TextView;
 import java.util.*;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -14,6 +16,7 @@ import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
 import org.robolectric.shadows.*;
+import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w384dp-h832dp-450dpi")
@@ -114,6 +117,80 @@ public class RecapTest {
             ShadowLooper.idleMainLooper();
             assertFalse(ShadowDialog.getLatestDialog().isShowing());
         }
+    }
+
+    /** A pretend music app with one loaded song that records the orders it gets. */
+    private void musicApp(String title, List<String> orders) {
+        Class<?> link = ReflectionHelpers.loadClass(getClass().getClassLoader(), "android.media.session.ISessionController");
+        Object recorder = java.lang.reflect.Proxy.newProxyInstance(link.getClassLoader(), new Class<?>[]{link}, (p, m, args) -> {
+            if (Arrays.asList("play", "pause", "seekTo", "playFromSearch").contains(m.getName()))
+                orders.add(m.getName() + Arrays.asList(args).subList(1, args.length)); // args[0] is our package name
+            return m.getName().equals("asBinder") ? new android.os.Binder() : ReflectionHelpers.defaultValueForType(m.getReturnType().getName());
+        });
+        MediaSession.Token token = ReflectionHelpers.callConstructor(MediaSession.Token.class,
+                ReflectionHelpers.ClassParameter.from(int.class, 1), new ReflectionHelpers.ClassParameter(link, recorder));
+        MediaController m = new MediaController(c, token);
+        ShadowMediaController s = Shadows.shadowOf(m);
+        s.setPackageName("com.example.music");
+        s.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, "Band").build());
+        s.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 60000, 1)
+                .setActions(PlaybackState.ACTION_PLAY_FROM_SEARCH).build());
+        Shadows.shadowOf(c.getSystemService(MediaSessionManager.class)).addController(m);
+        Shadows.shadowOf(c.getSystemService(android.app.NotificationManager.class))
+                .setNotificationListenerAccessGranted(Song.id(c), true);
+    }
+
+    @Test public void songFromMusicAppIsSelectedAndShown() {
+        List<String> orders = new ArrayList<>();
+        musicApp("Sun", orders);
+        Store.prefs(c).edit().putInt("year", 2024).putString("music-2024", "app:com.example.music").putInt("pick", 2).commit();
+        try (ActivityController<Main> m = Robolectric.buildActivity(Main.class).setup().visible()) {
+            assertEquals("Sun – Band", Store.song(c, 2024));
+            assertTrue(texts(m.get().getWindow().getDecorView()).contains("♪ Sun – Band"));
+            assertEquals(Arrays.asList("pause[]"), orders);
+            assertEquals(0, Store.prefs(c).getInt("pick", 0));
+        }
+    }
+
+    @Test public void recapStartsTheSongFromTheBeginning() {
+        List<String> orders = new ArrayList<>();
+        musicApp("Sun", orders);
+        play("Sun – Band");
+        assertEquals(Arrays.asList("seekTo[0]", "play[]"), orders.subList(0, 2));
+        assertNull(ShadowDialog.getLatestDialog());
+    }
+
+    @Test public void songStartsAtTheChosenPoint() {
+        List<String> orders = new ArrayList<>();
+        musicApp("Sun", orders);
+        Store.prefs(c).edit().putInt("start-2024", 45).commit();
+        play("Sun – Band");
+        assertEquals(Arrays.asList("seekTo[45000]", "play[]"), orders.subList(0, 2));
+    }
+
+    @Test public void photoTimeFallsBackToTheSettings() {
+        Store.prefs(c).edit().putInt("seconds", 7).commit();
+        Store.Slide own = slide("a");
+        own.seconds = 2;
+        Store.save(c, 2024, Arrays.asList(own, slide("b")));
+        assertEquals(2, Store.seconds(c, Store.load(c, 2024).get(0)));
+        assertEquals(7, Store.seconds(c, Store.load(c, 2024).get(1)));
+    }
+
+    @Test public void otherSongLoadedIsReplacedByTheChosenOne() {
+        List<String> orders = new ArrayList<>();
+        musicApp("Rain", orders);
+        play("Sun – Band");
+        assertEquals("playFromSearch[Sun Band, null]", orders.get(0));
+        assertTrue("never starts with the wrong song", ShadowDialog.getLatestDialog().isShowing());
+    }
+
+    private void play(String song) {
+        Store.save(c, 2024, Arrays.asList(slide("x")));
+        Store.prefs(c).edit().putString("music-2024", "app:com.example.music").putString("song-2024", song).commit();
+        Robolectric.buildActivity(Player.class, new Intent().putExtra("year", 2024)).setup().visible();
+        ShadowLooper.idleMainLooper(8, java.util.concurrent.TimeUnit.SECONDS);
     }
 
     private static void touch(View v, int action, float x, float y) {

@@ -45,4 +45,14 @@
   <string name="move_hint">Faites glisser le texte dans l\'image pour le déplacer.</string>
   <string name="music_silent">%s ne joue rien. Lancez-y le titre et laissez-le jouer, sans pause. Puis revenez. S\'il s\'arrête quand vous quittez l\'appli, votre abonnement ne permet pas la lecture en arrière-plan.</string>
   <string name="open_it">Ouvrir %s</string>
+  <string name="access_why">Pour afficher votre titre et le lancer depuis le début, l\'appli a besoin de l\'accès aux notifications. Android n\'a pas d\'autorisation plus limitée pour cela. L\'appli s\'en sert seulement pour contrôler la musique et ne lit pas vos notifications.\n\nSi l\'option est bloquée : ouvrez les paramètres Android, Applis, Rétro de l\'année, touchez ⋮ puis Autoriser les paramètres restreints. Réessayez ensuite.</string>
+  <string name="allow">Autoriser</string>
+  <string name="not_now">Pas maintenant</string>
+  <string name="pick_hint">Lancez le titre voulu dans %s, puis revenez. Il est choisi automatiquement.</string>
+  <string name="song_picked">Choisi : %s</string>
+  <string name="no_song">Aucun titre trouvé. Lancez-en un dans %s d\'abord.</string>
+  <string name="song_silent">%1$s n\'a pas lancé « %2$s ». Ouvrez %1$s, lancez ce titre, puis revenez. S\'il s\'arrête quand vous quittez l\'appli, votre abonnement ne permet pas la lecture en arrière-plan.</string>
+  <string name="song_start">Le titre commence à %s</string>
+  <string name="photo_time">Cette photo est visible %d s</string>
+  <string name="photo_time_base">Cette photo est visible %d s (selon les paramètres)</string>
 </resources>
